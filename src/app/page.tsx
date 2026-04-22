@@ -1,65 +1,110 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect } from "react";
+import { useWorkflowStore } from "@/store/workflow-store";
+import StepIndicator from "@/components/StepIndicator";
+import ThemeInput from "@/components/ThemeInput";
+import ScenePrompts from "@/components/ScenePrompts";
+import PosePrompts from "@/components/PosePrompts";
+import ImageUploader from "@/components/ImageUploader";
+import PromptTable from "@/components/PromptTable";
+import GenerationPanel from "@/components/GenerationPanel";
+import SettingsModal from "@/components/SettingsModal";
+import { Settings, ArrowRight, ArrowLeft } from "lucide-react";
 
 export default function Home() {
+  const { step, setStep, scenes, poses, modelImages, productImages, rows, setSettingsOpen } =
+    useWorkflowStore();
+
+  // settings 已通过 Zustand persist 从 localStorage 加载，无需额外 fetch
+
+  const canNext = () => {
+    switch (step) {
+      case 1: return true;
+      case 2: return scenes.length > 0 && poses.length > 0;
+      case 3: return modelImages.length > 0;
+      case 4: return productImages.length > 0;
+      default: return false;
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-white border-b px-6 py-3 flex items-center justify-between">
+        <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          picReDesign
+        </h1>
+        <button
+          onClick={() => setSettingsOpen(true)}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
+        >
+          <Settings size={16} /> 设置
+        </button>
+      </header>
+
+      <StepIndicator />
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-6 space-y-6">
+        {step === 1 && <ThemeInput />}
+
+        {step === 2 && (
+          <div className="space-y-6">
+            <ScenePrompts />
+            <PosePrompts />
+          </div>
+        )}
+
+        {step === 3 && <ImageUploader type="model" />}
+        {step === 4 && <ImageUploader type="product" />}
+
+        {step === 5 && (
+          <div className="space-y-6">
+            <PromptTable />
+            <GenerationPanel />
+          </div>
+        )}
       </main>
+
+      <footer className="bg-white border-t px-6 py-3 flex items-center justify-between">
+        <button
+          onClick={() => setStep(Math.max(1, step - 1))}
+          disabled={step <= 1}
+          className="flex items-center gap-1 px-4 py-2 text-sm border rounded-lg hover:bg-gray-50 disabled:opacity-30"
+        >
+          <ArrowLeft size={14} /> 上一步
+        </button>
+
+        {step < 5 && (
+          <button
+            onClick={() => {
+              if (step === 2 && scenes.length > 0 && poses.length > 0) setStep(3);
+              else if (step === 3 && modelImages.length > 0) setStep(4);
+              else if (step === 4 && productImages.length > 0) {
+                useWorkflowStore.getState().generateRows();
+              }
+              else if (step === 1) setStep(2);
+            }}
+            disabled={!canNext()}
+            className="flex items-center gap-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          >
+            下一步 <ArrowRight size={14} />
+          </button>
+        )}
+
+        {step === 5 && (
+          <button
+            onClick={() => {
+              const store = useWorkflowStore.getState();
+              store.generateRows();
+            }}
+            className="flex items-center gap-1 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          >
+            重新生成表格 <ArrowRight size={14} />
+          </button>
+        )}
+      </footer>
+
+      <SettingsModal />
     </div>
   );
 }

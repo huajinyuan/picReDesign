@@ -1,0 +1,183 @@
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import type {
+  ScenePrompt,
+  PosePrompt,
+  ReferenceImage,
+  GenerationRow,
+  GenerationResult,
+  AISettings,
+} from "@/lib/types";
+
+let _idCounter = 0;
+export function genId(prefix = "id") {
+  return `${prefix}_${Date.now()}_${++_idCounter}`;
+}
+
+// 生成缩略图（压缩到 80x80）
+export function makeThumbnail(dataUrl: string, size = 80): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d")!;
+      const scale = Math.max(size / img.width, size / img.height);
+      const w = img.width * scale;
+      const h = img.height * scale;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      resolve(canvas.toDataURL("image/jpeg", 0.6));
+    };
+    img.src = dataUrl;
+  });
+}
+
+interface WorkflowState {
+  step: number;
+  theme: string;
+  sceneCount: number;
+  poseCount: number;
+  scenes: ScenePrompt[];
+  poses: PosePrompt[];
+  modelImages: ReferenceImage[];
+  productImages: ReferenceImage[];
+  rows: GenerationRow[];
+  results: Record<string, GenerationResult>;
+  generating: boolean;
+  settings: AISettings;
+  settingsOpen: boolean;
+
+  setStep: (step: number) => void;
+  setTheme: (theme: string) => void;
+  setSceneCount: (n: number) => void;
+  setPoseCount: (n: number) => void;
+  setScenes: (scenes: ScenePrompt[]) => void;
+  setPoses: (poses: PosePrompt[]) => void;
+  updateScene: (id: string, field: "text" | "textZh" | "negative", value: string) => void;
+  updatePose: (id: string, field: "text" | "textZh" | "negative", value: string) => void;
+  removeScene: (id: string) => void;
+  removePose: (id: string) => void;
+  addModelImages: (images: ReferenceImage[]) => void;
+  addProductImages: (images: ReferenceImage[]) => void;
+  removeModelImage: (id: string) => void;
+  removeProductImage: (id: string) => void;
+  generateRows: () => void;
+  updateRow: (id: string, field: string, value: string) => void;
+  toggleRow: (id: string) => void;
+  toggleAllRows: (selected: boolean) => void;
+  removeRowById: (id: string) => void;
+  removeSelected: () => void;
+  setGenerating: (v: boolean) => void;
+  setResult: (rowId: string, result: Partial<GenerationResult>) => void;
+  clearResults: () => void;
+  updateSettings: (s: Partial<AISettings>) => void;
+  setSettingsOpen: (v: boolean) => void;
+}
+
+interface PersistedState {
+  settings: AISettings;
+}
+
+export const useWorkflowStore = create<WorkflowState>()(
+  persist(
+    (set, get) => ({
+  step: 1,
+  theme: "",
+  sceneCount: 5,
+  poseCount: 5,
+  scenes: [],
+  poses: [],
+  modelImages: [],
+  productImages: [],
+  rows: [],
+  results: {},
+  generating: false,
+  settingsOpen: false,
+  settings: {
+    provider: "kimi",
+    keys: { kimi: "", zhipu: "", minimax: "", deepseek: "", gemini: "", claude: "" },
+    nodeBananaUrl: "http://localhost:3000",
+  },
+
+  setStep: (step) => set({ step }),
+  setTheme: (theme) => set({ theme }),
+  setSceneCount: (n) => set({ sceneCount: n }),
+  setPoseCount: (n) => set({ poseCount: n }),
+  setScenes: (scenes) => set({ scenes }),
+  setPoses: (poses) => set({ poses }),
+  updateScene: (id, field, value) =>
+    set((s) => ({ scenes: s.scenes.map((sc) => (sc.id === id ? { ...sc, [field]: value } : sc)) })),
+  updatePose: (id, field, value) =>
+    set((s) => ({ poses: s.poses.map((p) => (p.id === id ? { ...p, [field]: value } : p)) })),
+  removeScene: (id) => set((s) => ({ scenes: s.scenes.filter((sc) => sc.id !== id) })),
+  removePose: (id) => set((s) => ({ poses: s.poses.filter((p) => p.id !== id) })),
+
+  addModelImages: (images) =>
+    set((s) => ({ modelImages: [...s.modelImages, ...images] })),
+  addProductImages: (images) =>
+    set((s) => ({ productImages: [...s.productImages, ...images] })),
+  removeModelImage: (id) =>
+    set((s) => ({ modelImages: s.modelImages.filter((img) => img.id !== id) })),
+  removeProductImage: (id) =>
+    set((s) => ({ productImages: s.productImages.filter((img) => img.id !== id) })),
+
+  generateRows: () => {
+    const { scenes, poses, modelImages, productImages } = get();
+    const rows: GenerationRow[] = [];
+    for (const scene of scenes) {
+      for (const pose of poses) {
+        for (const model of modelImages) {
+          for (const product of productImages) {
+            rows.push({
+              id: genId("row"),
+              scenePrompt: scene.text,
+              sceneNegative: scene.negative,
+              scenePromptZh: scene.textZh,
+              posePrompt: pose.text,
+              poseNegative: pose.negative,
+              posePromptZh: pose.textZh,
+              modelImageId: model.id,
+              productImageId: product.id,
+              modelImageThumbnail: model.thumbnail,
+              productImageThumbnail: product.thumbnail,
+              selected: true,
+            });
+          }
+        }
+      }
+    }
+    set({ rows, results: {}, step: 5 });
+  },
+
+  updateRow: (id, field, value) =>
+    set((s) => ({ rows: s.rows.map((r) => (r.id === id ? { ...r, [field]: value } : r)) })),
+  toggleRow: (id) =>
+    set((s) => ({ rows: s.rows.map((r) => (r.id === id ? { ...r, selected: !r.selected } : r)) })),
+  toggleAllRows: (selected) =>
+    set((s) => ({ rows: s.rows.map((r) => ({ ...r, selected })) })),
+  removeRowById: (id: string) =>
+    set((s) => ({ rows: s.rows.filter((r) => r.id !== id) })),
+  removeSelected: () =>
+    set((s) => ({ rows: s.rows.filter((r) => !r.selected) })),
+
+  setGenerating: (v) => set({ generating: v }),
+  setResult: (rowId, result) =>
+    set((s) => ({
+      results: { ...s.results, [rowId]: { ...s.results[rowId], rowId, ...result } as GenerationResult },
+    })),
+  clearResults: () => set({ results: {} }),
+  updateSettings: (s) =>
+    set((state) => ({ settings: { ...state.settings, ...s } })),
+  setSettingsOpen: (v) => set({ settingsOpen: v }),
+}),
+{
+  name: "picredesign-settings",
+  storage: createJSONStorage(() => localStorage),
+  partialize: (state): PersistedState => ({ settings: state.settings }),
+  merge: (persisted, current) => ({
+    ...current,
+    ...(persisted as Partial<WorkflowState>),
+  }),
+}
+));
