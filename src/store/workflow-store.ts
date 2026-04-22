@@ -105,6 +105,14 @@ export const useWorkflowStore = create<WorkflowState>()(
       gemini: "gemini-2.5-flash",
       claude: "claude-sonnet-4-6",
     },
+    baseUrls: {
+      kimi: "https://api.kimi.com/coding/v1",
+      zhipu: "https://open.bigmodel.cn/api/paas/v4",
+      minimax: "https://api.minimax.chat/v1",
+      deepseek: "https://api.deepseek.com/v1",
+      gemini: "",
+      claude: "",
+    },
     nodeBananaUrl: "http://localhost:3000",
   },
 
@@ -183,9 +191,19 @@ export const useWorkflowStore = create<WorkflowState>()(
   name: "picredesign-settings",
   storage: createJSONStorage(() => localStorage),
   partialize: (state): PersistedState => ({ settings: state.settings }),
-  merge: (persisted, current) => ({
-    ...current,
-    ...(persisted as Partial<WorkflowState>),
-  }),
+  merge: (persisted, current) => {
+    const p = persisted as Partial<WorkflowState> | null;
+    if (!p?.settings) return { ...current };
+    // 合并 settings，补齐缺失的 models 字段
+    return {
+      ...current,
+      settings: {
+        ...current.settings,
+        ...p.settings,
+        models: { ...current.settings.models, ...(p.settings.models || {}) },
+        baseUrls: { ...current.settings.baseUrls, ...(p.settings.baseUrls || {}) },
+      },
+    };
+  },
 }
 ));

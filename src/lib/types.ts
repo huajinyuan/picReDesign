@@ -47,6 +47,7 @@ export interface AISettings {
   provider: AIProvider;
   keys: Record<AIProvider, string>;
   models: Record<AIProvider, string>;
+  baseUrls: Record<AIProvider, string>;
   nodeBananaUrl: string;
 }
 

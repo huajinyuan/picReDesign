@@ -5,19 +5,20 @@ import { useWorkflowStore } from "@/store/workflow-store";
 import { X, Settings, Save, Check } from "lucide-react";
 import type { AIProvider } from "@/lib/types";
 
-const PROVIDERS: { key: AIProvider; label: string; keyPlaceholder: string; defaultModel: string; modelHint: string }[] = [
-  { key: "kimi", label: "Kimi Code", keyPlaceholder: "sk-kimi-...", defaultModel: "kimi-for-coding", modelHint: "kimi-for-coding, kimi-k2.5 等" },
-  { key: "zhipu", label: "智谱 ChatGLM", keyPlaceholder: "...", defaultModel: "glm-4-flash", modelHint: "glm-4-flash, glm-4-plus, glm-4-0520 等" },
-  { key: "minimax", label: "MiniMax", keyPlaceholder: "...", defaultModel: "MiniMax-Text-01", modelHint: "MiniMax-Text-01, abab6.5s-chat 等" },
-  { key: "deepseek", label: "DeepSeek", keyPlaceholder: "sk-...", defaultModel: "deepseek-chat", modelHint: "deepseek-chat, deepseek-reasoner 等" },
-  { key: "gemini", label: "Google Gemini", keyPlaceholder: "AIza...", defaultModel: "gemini-2.5-flash", modelHint: "gemini-2.5-flash, gemini-2.5-pro 等" },
-  { key: "claude", label: "Anthropic Claude", keyPlaceholder: "sk-ant-...", defaultModel: "claude-sonnet-4-6", modelHint: "claude-sonnet-4-6, claude-haiku-4-5 等" },
+const PROVIDERS: { key: AIProvider; label: string; keyPlaceholder: string; defaultModel: string; modelHint: string; defaultBaseUrl: string }[] = [
+  { key: "kimi", label: "Kimi Code", keyPlaceholder: "sk-kimi-...", defaultModel: "kimi-for-coding", modelHint: "kimi-for-coding, kimi-k2.5 等", defaultBaseUrl: "https://api.kimi.com/coding/v1" },
+  { key: "zhipu", label: "智谱 ChatGLM", keyPlaceholder: "...", defaultModel: "glm-4-flash", modelHint: "glm-4-flash, glm-4-plus, glm-4-0520 等", defaultBaseUrl: "https://open.bigmodel.cn/api/paas/v4" },
+  { key: "minimax", label: "MiniMax", keyPlaceholder: "...", defaultModel: "MiniMax-Text-01", modelHint: "MiniMax-Text-01, abab6.5s-chat 等", defaultBaseUrl: "https://api.minimax.chat/v1" },
+  { key: "deepseek", label: "DeepSeek", keyPlaceholder: "sk-...", defaultModel: "deepseek-chat", modelHint: "deepseek-chat, deepseek-reasoner 等", defaultBaseUrl: "https://api.deepseek.com/v1" },
+  { key: "gemini", label: "Google Gemini", keyPlaceholder: "AIza...", defaultModel: "gemini-2.5-flash", modelHint: "gemini-2.5-flash, gemini-2.5-pro 等", defaultBaseUrl: "使用 Google API，留空即可" },
+  { key: "claude", label: "Anthropic Claude", keyPlaceholder: "sk-ant-...", defaultModel: "claude-sonnet-4-6", modelHint: "claude-sonnet-4-6, claude-haiku-4-5 等", defaultBaseUrl: "使用 Anthropic API，留空即可" },
 ];
 
 export default function SettingsModal() {
   const { settings, updateSettings, settingsOpen, setSettingsOpen } = useWorkflowStore();
   const [keys, setKeys] = useState<Record<string, string>>(settings.keys);
   const [models, setModels] = useState<Record<string, string>>(settings.models);
+  const [baseUrls, setBaseUrls] = useState<Record<string, string>>(settings.baseUrls);
   const [nodeBananaUrl, setNodeBananaUrl] = useState(settings.nodeBananaUrl);
   const [provider, setProvider] = useState<AIProvider>(settings.provider);
   const [saved, setSaved] = useState(false);
@@ -25,12 +26,13 @@ export default function SettingsModal() {
   useEffect(() => {
     setKeys(settings.keys);
     setModels(settings.models);
+    setBaseUrls(settings.baseUrls);
     setNodeBananaUrl(settings.nodeBananaUrl);
     setProvider(settings.provider);
   }, [settings, settingsOpen]);
 
   const handleSave = () => {
-    updateSettings({ keys, models, nodeBananaUrl, provider });
+    updateSettings({ keys, models, baseUrls, nodeBananaUrl, provider });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -83,6 +85,12 @@ export default function SettingsModal() {
                   />
                   <p className="text-[10px] text-gray-400 mt-0.5">{p.modelHint}</p>
                 </div>
+                <input
+                  value={baseUrls[p.key] || ""}
+                  onChange={(e) => setBaseUrls({ ...baseUrls, [p.key]: e.target.value })}
+                  placeholder={`Base URL: ${p.defaultBaseUrl}`}
+                  className="w-full px-2.5 py-1.5 border rounded-lg text-xs"
+                />
               </div>
             ))}
           </div>

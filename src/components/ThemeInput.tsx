@@ -15,7 +15,7 @@ export default function ThemeInput() {
     setLoading(true);
     setError("");
     try {
-      const body = { theme, count: sceneCount, provider: settings.provider, keys: settings.keys, models: settings.models };
+      const body = { theme, count: sceneCount, provider: settings.provider, keys: settings.keys, models: settings.models, baseUrls: settings.baseUrls };
       const res = await fetch("/api/generate-prompts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
