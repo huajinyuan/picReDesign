@@ -46,6 +46,7 @@ export type AIProvider = "kimi" | "zhipu" | "minimax" | "deepseek" | "gemini" | 
 export interface AISettings {
   provider: AIProvider;
   keys: Record<AIProvider, string>;
+  models: Record<AIProvider, string>;
   nodeBananaUrl: string;
 }
 

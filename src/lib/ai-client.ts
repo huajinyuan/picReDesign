@@ -48,11 +48,11 @@ const PROVIDER_CONFIG: Record<
   },
 };
 
-function getConfig(provider: AIProvider, overrideKeys?: Record<string, string>) {
+function getConfig(provider: AIProvider, overrideKeys?: Record<string, string>, overrideModels?: Record<string, string>) {
   const cfg = PROVIDER_CONFIG[provider];
   const apiKey = overrideKeys?.[provider] || process.env[cfg.envKey] || "";
   const baseUrl = process.env[cfg.envBaseUrl] || cfg.defaultBaseUrl;
-  const model = process.env[cfg.envModel] || cfg.defaultModel;
+  const model = overrideModels?.[provider] || process.env[cfg.envModel] || cfg.defaultModel;
   return { apiKey, baseUrl, model };
 }
 
@@ -149,7 +149,8 @@ export async function askAI(
   prompt: string,
   provider?: AIProvider,
   maxTokens = 2048,
-  overrideKeys?: Record<string, string>
+  overrideKeys?: Record<string, string>,
+  overrideModels?: Record<string, string>
 ): Promise<string> {
   const providers: AIProvider[] = provider
     ? [provider]
@@ -157,7 +158,7 @@ export async function askAI(
 
   const errors: string[] = [];
   for (const p of providers) {
-    const { apiKey, baseUrl, model } = getConfig(p, overrideKeys);
+    const { apiKey, baseUrl, model } = getConfig(p, overrideKeys, overrideModels);
     if (!apiKey) continue;
     try {
       if (p === "gemini") return await askGemini(prompt, apiKey, model, maxTokens);

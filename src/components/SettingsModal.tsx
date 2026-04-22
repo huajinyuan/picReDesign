@@ -5,30 +5,32 @@ import { useWorkflowStore } from "@/store/workflow-store";
 import { X, Settings, Save, Check } from "lucide-react";
 import type { AIProvider } from "@/lib/types";
 
-const PROVIDERS: { key: AIProvider; label: string; placeholder: string }[] = [
-  { key: "kimi", label: "Kimi Code (api.kimi.com)", placeholder: "sk-kimi-..." },
-  { key: "zhipu", label: "智谱 (ChatGLM)", placeholder: "..." },
-  { key: "minimax", label: "MiniMax", placeholder: "..." },
-  { key: "deepseek", label: "DeepSeek", placeholder: "sk-..." },
-  { key: "gemini", label: "Google Gemini", placeholder: "AIza..." },
-  { key: "claude", label: "Anthropic Claude", placeholder: "sk-ant-..." },
+const PROVIDERS: { key: AIProvider; label: string; keyPlaceholder: string; defaultModel: string; modelHint: string }[] = [
+  { key: "kimi", label: "Kimi Code", keyPlaceholder: "sk-kimi-...", defaultModel: "kimi-for-coding", modelHint: "kimi-for-coding, kimi-k2.5 等" },
+  { key: "zhipu", label: "智谱 ChatGLM", keyPlaceholder: "...", defaultModel: "glm-4-flash", modelHint: "glm-4-flash, glm-4-plus, glm-4-0520 等" },
+  { key: "minimax", label: "MiniMax", keyPlaceholder: "...", defaultModel: "MiniMax-Text-01", modelHint: "MiniMax-Text-01, abab6.5s-chat 等" },
+  { key: "deepseek", label: "DeepSeek", keyPlaceholder: "sk-...", defaultModel: "deepseek-chat", modelHint: "deepseek-chat, deepseek-reasoner 等" },
+  { key: "gemini", label: "Google Gemini", keyPlaceholder: "AIza...", defaultModel: "gemini-2.5-flash", modelHint: "gemini-2.5-flash, gemini-2.5-pro 等" },
+  { key: "claude", label: "Anthropic Claude", keyPlaceholder: "sk-ant-...", defaultModel: "claude-sonnet-4-6", modelHint: "claude-sonnet-4-6, claude-haiku-4-5 等" },
 ];
 
 export default function SettingsModal() {
   const { settings, updateSettings, settingsOpen, setSettingsOpen } = useWorkflowStore();
   const [keys, setKeys] = useState<Record<string, string>>(settings.keys);
+  const [models, setModels] = useState<Record<string, string>>(settings.models);
   const [nodeBananaUrl, setNodeBananaUrl] = useState(settings.nodeBananaUrl);
   const [provider, setProvider] = useState<AIProvider>(settings.provider);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     setKeys(settings.keys);
+    setModels(settings.models);
     setNodeBananaUrl(settings.nodeBananaUrl);
     setProvider(settings.provider);
   }, [settings, settingsOpen]);
 
   const handleSave = () => {
-    updateSettings({ keys, nodeBananaUrl, provider });
+    updateSettings({ keys, models, nodeBananaUrl, provider });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -43,7 +45,7 @@ export default function SettingsModal() {
           <button onClick={() => setSettingsOpen(false)} className="p-1 hover:bg-gray-100 rounded-lg"><X size={18} /></button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="p-5 space-y-4">
           <div>
             <label className="text-sm font-medium block mb-2">AI 供应商（优先使用）</label>
             <select
@@ -57,18 +59,30 @@ export default function SettingsModal() {
             </select>
           </div>
 
-          <div className="space-y-3">
-            <h4 className="text-sm font-medium">API Keys</h4>
+          <div className="space-y-4">
+            <h4 className="text-sm font-medium">供应商配置</h4>
             {PROVIDERS.map((p) => (
-              <div key={p.key}>
-                <label className="text-xs text-gray-500 block mb-1">{p.label}</label>
+              <div key={p.key} className="p-3 border rounded-lg space-y-2 bg-gray-50/50">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{p.label}</span>
+                  {provider === p.key && <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">当前</span>}
+                </div>
                 <input
                   type="password"
                   value={keys[p.key] || ""}
                   onChange={(e) => setKeys({ ...keys, [p.key]: e.target.value })}
-                  placeholder={p.placeholder}
-                  className="w-full px-3 py-1.5 border rounded-lg text-sm"
+                  placeholder={`API Key: ${p.keyPlaceholder}`}
+                  className="w-full px-2.5 py-1.5 border rounded-lg text-xs"
                 />
+                <div>
+                  <input
+                    value={models[p.key] || ""}
+                    onChange={(e) => setModels({ ...models, [p.key]: e.target.value })}
+                    placeholder={`模型: ${p.defaultModel}`}
+                    className="w-full px-2.5 py-1.5 border rounded-lg text-xs"
+                  />
+                  <p className="text-[10px] text-gray-400 mt-0.5">{p.modelHint}</p>
+                </div>
               </div>
             ))}
           </div>

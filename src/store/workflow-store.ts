@@ -97,6 +97,14 @@ export const useWorkflowStore = create<WorkflowState>()(
   settings: {
     provider: "kimi",
     keys: { kimi: "", zhipu: "", minimax: "", deepseek: "", gemini: "", claude: "" },
+    models: {
+      kimi: "kimi-for-coding",
+      zhipu: "glm-4-flash",
+      minimax: "MiniMax-Text-01",
+      deepseek: "deepseek-chat",
+      gemini: "gemini-2.5-flash",
+      claude: "claude-sonnet-4-6",
+    },
     nodeBananaUrl: "http://localhost:3000",
   },
 

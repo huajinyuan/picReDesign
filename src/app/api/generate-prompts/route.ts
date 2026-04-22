@@ -4,12 +4,13 @@ import type { AIProvider, PromptType } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   try {
-    const { theme, type, count, provider, keys } = (await req.json()) as {
+    const { theme, type, count, provider, keys, models } = (await req.json()) as {
       theme: string;
       type: PromptType;
       count: number;
       provider?: AIProvider;
       keys?: Record<string, string>;
+      models?: Record<string, string>;
     };
 
     if (!theme?.trim()) {
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
 [{"en": "...", "negative": "...", "zh": "..."}, ...]`;
     }
 
-    const raw = await askAI(systemPrompt, provider, 4096, keys);
+    const raw = await askAI(systemPrompt, provider, 4096, keys, models);
     const json = extractJson(raw);
 
     let prompts: { en: string; negative: string; zh: string }[];
