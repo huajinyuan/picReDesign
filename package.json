@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:electron": "next build && cd electron && npm run build:win"
   },
   "dependencies": {
     "lucide-react": "^1.8.0",

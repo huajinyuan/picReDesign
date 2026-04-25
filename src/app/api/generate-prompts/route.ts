@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { askAI, extractJson } from "@/lib/ai-client";
+import { getRelevantPrompts } from "@/lib/prompt-library";
 import type { AIProvider, PromptType } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -20,11 +21,18 @@ export async function POST(req: NextRequest) {
 
     const n = Math.min(Math.max(count || 5, 1), 20);
 
+    // Fetch relevant reference prompts from the library
+    const refs = getRelevantPrompts(theme, type, 3);
+    const refSection = refs.length > 0
+      ? `\n\n## 参考提示词范例（请学习其风格和专业度，但创作全新的内容，不要照抄）：\n${refs.map((r, i) => `范例${i + 1}（${r.subcategory}）：\n${r.text}`).join("\n\n")}`
+      : "";
+
     let systemPrompt: string;
     if (type === "scene") {
       systemPrompt = `你是一位享誉国际的泳装时尚摄影大师，擅长构思极具视觉冲击力的拍摄场景。
 
 请根据以下主题，以大师级的审美和独特视角，构思 ${n} 个截然不同的拍摄场景。
+${refSection}
 
 每个场景返回 JSON 对象，包含：
 - en: 英文正向提示词（positive prompt），50-80 英文单词
@@ -35,9 +43,10 @@ export async function POST(req: NextRequest) {
 
 要求：
 - 像Mario Testino、Annie Leibovitz、Peter Lindbergh这样的大师一样思考，每个场景要有独特的艺术概念和叙事性
-- 场景必须多样化：海滩日落、悬崖悬崖、热带雨林瀑布、豪华游艇、沙漠绿洲、意大利海岸、冰岛黑沙滩、摩洛哥庭院、日式枯山水等
+- 场景必须多样化：海滩日落、悬崖峭壁、热带雨林瀑布、豪华游艇、沙漠绿洲、意大利海岸、冰岛黑沙滩、摩洛哥庭院、日式枯山水等
 - 光线描述要专业：golden hour backlighting、harsh midday sun with hard shadows、soft diffused overcast、dramatic chiaroscuro 等
 - 提示词要包含专业摄影术语，确保 AI 生成的图片具有大师级质感
+- 学习参考范例中的专业用词和句式结构，但创作完全不同的场景
 
 用户主题：${theme}
 
@@ -47,6 +56,7 @@ export async function POST(req: NextRequest) {
       systemPrompt = `你是一位顶级泳装时尚摄影的模特指导师，曾与 Victoria's Secret、Sports Illustrated 合作，精通如何用姿势展现泳装的设计美感与穿着者的身体线条。
 
 请根据以下主题，构思 ${n} 个不同风格的模特姿势。
+${refSection}
 
 每个姿势返回 JSON 对象，包含：
 - en: 英文正向提示词（positive prompt），40-60 英文单词
@@ -60,6 +70,7 @@ export async function POST(req: NextRequest) {
 - 姿势必须多样化：站姿（正面/侧面/S型曲线）、坐姿、行走动态、回眸、倚靠、蹲姿、躺姿、跳跃等
 - 每个姿势都要考虑泳装展示：高叉设计需要腿部延伸感、连体设计需要腰部曲线、比基尼需要上下搭配的视觉平衡
 - 姿势要自然、优雅、有力量感，避免僵硬或过度性感
+- 学习参考范例中的专业用词和姿势描述方式
 
 用户主题：${theme}
 

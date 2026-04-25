@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { promises as fs } from "fs";
+import { mkdirSync } from "fs";
 import path from "path";
 
 interface SettingsData {
@@ -8,7 +9,8 @@ interface SettingsData {
   nodeBananaUrl: string;
 }
 
-const SETTINGS_FILE = path.join(process.cwd(), ".settings.json");
+const SETTINGS_DIR = process.env.DATA_DIR || path.join(process.cwd(), ".picredesign");
+const SETTINGS_FILE = path.join(SETTINGS_DIR, "settings.json");
 
 export async function GET() {
   try {
@@ -25,6 +27,7 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   const data: SettingsData = await req.json();
+  mkdirSync(SETTINGS_DIR, { recursive: true });
   await fs.writeFile(SETTINGS_FILE, JSON.stringify(data, null, 2), "utf-8");
   return NextResponse.json({ saved: true });
 }

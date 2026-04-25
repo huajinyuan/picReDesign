@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       {
         images,
         prompt,
-        aspectRatio: aspectRatio || "3:4",
+        aspectRatio: aspectRatio || "1:1",
         resolution: resolution || "2K",
         selectedModel,
       },

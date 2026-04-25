@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingIncludes: {
+    "*": ["public/**/*"],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "50mb",

@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
             {
               images: [row.modelImage, row.productImage],
               prompt,
-              aspectRatio: "3:4",
+              aspectRatio: "1:1",
               resolution: "2K",
             },
             nodeBananaUrl

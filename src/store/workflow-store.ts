@@ -101,7 +101,7 @@ export const useWorkflowStore = create<WorkflowState>()(
       kimi: "kimi-for-coding",
       zhipu: "glm-4-flash",
       minimax: "MiniMax-Text-01",
-      deepseek: "deepseek-chat",
+      deepseek: "deepseek-v4-flash",
       gemini: "gemini-2.5-flash",
       claude: "claude-sonnet-4-6",
     },
@@ -109,7 +109,7 @@ export const useWorkflowStore = create<WorkflowState>()(
       kimi: "https://api.kimi.com/coding/v1",
       zhipu: "https://open.bigmodel.cn/api/paas/v4",
       minimax: "https://api.minimax.chat/v1",
-      deepseek: "https://api.deepseek.com/v1",
+      deepseek: "https://api.deepseek.com",
       gemini: "",
       claude: "",
     },
@@ -140,27 +140,25 @@ export const useWorkflowStore = create<WorkflowState>()(
 
   generateRows: () => {
     const { scenes, poses, modelImages, productImages } = get();
+    const defaultModel = modelImages[0];
+    const defaultProduct = productImages[0];
     const rows: GenerationRow[] = [];
     for (const scene of scenes) {
       for (const pose of poses) {
-        for (const model of modelImages) {
-          for (const product of productImages) {
-            rows.push({
-              id: genId("row"),
-              scenePrompt: scene.text,
-              sceneNegative: scene.negative,
-              scenePromptZh: scene.textZh,
-              posePrompt: pose.text,
-              poseNegative: pose.negative,
-              posePromptZh: pose.textZh,
-              modelImageId: model.id,
-              productImageId: product.id,
-              modelImageThumbnail: model.thumbnail,
-              productImageThumbnail: product.thumbnail,
-              selected: true,
-            });
-          }
-        }
+        rows.push({
+          id: genId("row"),
+          scenePrompt: scene.text,
+          sceneNegative: scene.negative,
+          scenePromptZh: scene.textZh,
+          posePrompt: pose.text,
+          poseNegative: pose.negative,
+          posePromptZh: pose.textZh,
+          modelImageId: defaultModel?.id || "",
+          productImageId: defaultProduct?.id || "",
+          modelImageThumbnail: defaultModel?.thumbnail || "",
+          productImageThumbnail: defaultProduct?.thumbnail || "",
+          selected: true,
+        });
       }
     }
     set({ rows, results: {}, step: 5 });
@@ -194,14 +192,27 @@ export const useWorkflowStore = create<WorkflowState>()(
   merge: (persisted, current) => {
     const p = persisted as Partial<WorkflowState> | null;
     if (!p?.settings) return { ...current };
-    // 合并 settings，补齐缺失的 models 字段
+
+    const persistedModels = { ...(p.settings.models || {}) };
+    const persistedUrls = { ...(p.settings.baseUrls || {}) };
+
+    // Migration: fix deprecated deepseek model name
+    if (persistedModels.deepseek === "deepseek-chat" || persistedModels.deepseek === "deepseek-reasoner") {
+      persistedModels.deepseek = current.settings.models.deepseek;
+    }
+    // Migration: fix old deepseek base URL (was /v1, should be without /v1)
+    if (persistedUrls.deepseek?.endsWith("/v1")) {
+      persistedUrls.deepseek = current.settings.baseUrls.deepseek;
+    }
+
     return {
       ...current,
       settings: {
         ...current.settings,
         ...p.settings,
-        models: { ...current.settings.models, ...(p.settings.models || {}) },
-        baseUrls: { ...current.settings.baseUrls, ...(p.settings.baseUrls || {}) },
+        keys: { ...current.settings.keys, ...(p.settings.keys || {}) },
+        models: { ...current.settings.models, ...persistedModels },
+        baseUrls: { ...current.settings.baseUrls, ...persistedUrls },
       },
     };
   },

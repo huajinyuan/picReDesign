@@ -9,7 +9,7 @@ const PROVIDERS: { key: AIProvider; label: string; keyPlaceholder: string; defau
   { key: "kimi", label: "Kimi Code", keyPlaceholder: "sk-kimi-...", defaultModel: "kimi-for-coding", modelHint: "kimi-for-coding, kimi-k2.5 等", defaultBaseUrl: "https://api.kimi.com/coding/v1" },
   { key: "zhipu", label: "智谱 ChatGLM", keyPlaceholder: "...", defaultModel: "glm-4-flash", modelHint: "glm-4-flash, glm-4-plus, glm-4-0520 等", defaultBaseUrl: "https://open.bigmodel.cn/api/paas/v4" },
   { key: "minimax", label: "MiniMax", keyPlaceholder: "...", defaultModel: "MiniMax-Text-01", modelHint: "MiniMax-Text-01, abab6.5s-chat 等", defaultBaseUrl: "https://api.minimax.chat/v1" },
-  { key: "deepseek", label: "DeepSeek", keyPlaceholder: "sk-...", defaultModel: "deepseek-chat", modelHint: "deepseek-chat, deepseek-reasoner 等", defaultBaseUrl: "https://api.deepseek.com/v1" },
+  { key: "deepseek", label: "DeepSeek", keyPlaceholder: "sk-...", defaultModel: "deepseek-v4-flash", modelHint: "deepseek-v4-flash, deepseek-v4-pro 等", defaultBaseUrl: "https://api.deepseek.com" },
   { key: "gemini", label: "Google Gemini", keyPlaceholder: "AIza...", defaultModel: "gemini-2.5-flash", modelHint: "gemini-2.5-flash, gemini-2.5-pro 等", defaultBaseUrl: "使用 Google API，留空即可" },
   { key: "claude", label: "Anthropic Claude", keyPlaceholder: "sk-ant-...", defaultModel: "claude-sonnet-4-6", modelHint: "claude-sonnet-4-6, claude-haiku-4-5 等", defaultBaseUrl: "使用 Anthropic API，留空即可" },
 ];

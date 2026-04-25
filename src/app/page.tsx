@@ -10,6 +10,7 @@ import ImageUploader from "@/components/ImageUploader";
 import PromptTable from "@/components/PromptTable";
 import GenerationPanel from "@/components/GenerationPanel";
 import SettingsModal from "@/components/SettingsModal";
+import PromptLibrary from "@/components/PromptLibrary";
 import { Settings, ArrowRight, ArrowLeft } from "lucide-react";
 
 export default function Home() {
@@ -61,6 +62,7 @@ export default function Home() {
           <div className="space-y-6">
             <PromptTable />
             <GenerationPanel />
+            <PromptLibrary />
           </div>
         )}
       </main>

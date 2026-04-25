@@ -29,8 +29,8 @@ const PROVIDER_CONFIG: Record<
     envKey: "DEEPSEEK_API_KEY",
     envBaseUrl: "DEEPSEEK_BASE_URL",
     envModel: "DEEPSEEK_MODEL",
-    defaultBaseUrl: "https://api.deepseek.com/v1",
-    defaultModel: "deepseek-chat",
+    defaultBaseUrl: "https://api.deepseek.com",
+    defaultModel: "deepseek-v4-flash",
   },
   gemini: {
     envKey: "GEMINI_API_KEY",

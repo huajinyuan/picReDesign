@@ -59,7 +59,7 @@ export default function GenerationPanel() {
             images: [modelImg.dataUrl, productImg.dataUrl],
             prompt: buildFinalPrompt(row),
             negativePrompt: buildNegativePrompt(row),
-            aspectRatio: "3:4",
+            aspectRatio: "1:1",
             resolution: "2K",
             nodeBananaUrl: settings.nodeBananaUrl,
           }),
@@ -95,7 +95,7 @@ export default function GenerationPanel() {
         body: JSON.stringify({
           images: [modelImg.dataUrl, productImg.dataUrl],
           prompt: `${row.scenePrompt}\n\nModel pose and action: ${row.posePrompt}`,
-          aspectRatio: "3:4",
+          aspectRatio: "1:1",
           resolution: "2K",
           nodeBananaUrl: settings.nodeBananaUrl,
         }),
@@ -152,7 +152,7 @@ export default function GenerationPanel() {
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {doneResults.map((r, i) => (
               <div key={r.rowId} className="relative group rounded-xl overflow-hidden border bg-gray-50">
-                <img src={r.image} alt="" className="w-full aspect-[3/4] object-cover" />
+                <img src={r.image} alt="" className="w-full aspect-square object-cover" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
                     onClick={() => setZoomImage(r.image!)}
