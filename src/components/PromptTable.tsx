@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { useWorkflowStore } from "@/store/workflow-store";
-import { Trash2, Download, CheckSquare, Square } from "lucide-react";
+import { Trash2, Download, CheckSquare, Square, Plus } from "lucide-react";
 
 const TableRow = memo(function TableRow({ row, result }: { row: any; result: any }) {
   const toggleRow = useWorkflowStore((s) => s.toggleRow);
@@ -62,6 +62,7 @@ export default function PromptTable() {
   const removeRowById = useWorkflowStore((s) => s.removeRowById);
   const modelImages = useWorkflowStore((s) => s.modelImages);
   const productImages = useWorkflowStore((s) => s.productImages);
+  const addManualRow = useWorkflowStore((s) => s.addManualRow);
 
   const selectedCount = rows.filter((r) => r.selected).length;
   const allSelected = rows.length > 0 && selectedCount === rows.length;
@@ -85,6 +86,9 @@ export default function PromptTable() {
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">编排表格 ({rows.length} 行)</h3>
         <div className="flex items-center gap-2">
+          <button onClick={addManualRow} className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
+            <Plus size={14} /> 添加行
+          </button>
           <button onClick={handleExportCSV} className="flex items-center gap-1.5 px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50">
             <Download size={14} /> 导出 CSV
           </button>

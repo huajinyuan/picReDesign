@@ -6,9 +6,14 @@ export interface PromptEntry {
   textZh: string;
   tags: string[];
   style: "scene" | "pose" | "lighting" | "composition" | "posture" | "product" | "character" | "effect" | "general";
+  hasImages?: boolean;
+  imgCount?: number;
+  author?: string;
 }
 
-export const PROMPT_LIBRARY: PromptEntry[] = [
+import knowledgeBaseData from "./prompts-data.json";
+
+const _CURATED_LIBRARY: PromptEntry[] = [
   // ============================================================
   // 一）分镜 / 角色一致性（Storyboard）
   // ============================================================
@@ -1099,33 +1104,66 @@ export const PROMPT_LIBRARY: PromptEntry[] = [
   },
 ];
 
+// Merge knowledge base data from JSON (568 prompts from H:\AI知识库)
+const kbEntries: PromptEntry[] = knowledgeBaseData.map((item: Record<string, unknown>) => ({
+  id: item.id as string,
+  category: (item.category as string) || "通用",
+  subcategory: (item.subcategory as string) || "",
+  text: (item.text as string) || "",
+  textZh: (item.textZh as string) || "",
+  tags: (item.tags as string[]) || [],
+  style: (item.style as PromptEntry["style"]) || "general",
+  hasImages: (item.hasImages as boolean) || false,
+  imgCount: (item.imgCount as number) || 0,
+  author: (item.author as string) || "",
+}));
+
+// Deduplicate: prefer existing curated entries over JSON entries
+const existingIds = new Set(_CURATED_LIBRARY.map((p) => p.id));
+export const PROMPT_LIBRARY: PromptEntry[] = [
+  ..._CURATED_LIBRARY,
+  ...kbEntries.filter((p) => !existingIds.has(p.id)),
+];
+
+// Sort helper: prompts with images first
+function sortByImagesFirst<T extends PromptEntry>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const aImg = a.hasImages ? 1 : 0;
+    const bImg = b.hasImages ? 1 : 0;
+    if (bImg !== aImg) return bImg - aImg;
+    return (b.imgCount || 0) - (a.imgCount || 0);
+  });
+}
+
 // Search/filter utilities
 export function searchPrompts(query: string): PromptEntry[] {
   const q = query.toLowerCase();
-  return PROMPT_LIBRARY.filter(
-    (p) =>
-      p.text.toLowerCase().includes(q) ||
-      p.textZh.includes(query) ||
-      p.tags.some((t) => t.includes(q)) ||
-      p.category.includes(query) ||
-      p.subcategory.includes(query)
+  return sortByImagesFirst(
+    PROMPT_LIBRARY.filter(
+      (p) =>
+        p.text.toLowerCase().includes(q) ||
+        p.textZh.includes(query) ||
+        p.tags.some((t) => t.includes(q)) ||
+        p.category.includes(query) ||
+        p.subcategory.includes(query)
+    )
   );
 }
 
 export function getPromptsByCategory(category: string): PromptEntry[] {
-  return PROMPT_LIBRARY.filter((p) => p.category === category);
+  return sortByImagesFirst(PROMPT_LIBRARY.filter((p) => p.category === category));
 }
 
 export function getPromptsByStyle(style: PromptEntry["style"]): PromptEntry[] {
-  return PROMPT_LIBRARY.filter((p) => p.style === style);
+  return sortByImagesFirst(PROMPT_LIBRARY.filter((p) => p.style === style));
 }
 
 export function getScenePrompts(): PromptEntry[] {
-  return PROMPT_LIBRARY.filter((p) => p.style === "scene");
+  return sortByImagesFirst(PROMPT_LIBRARY.filter((p) => p.style === "scene"));
 }
 
 export function getPosePrompts(): PromptEntry[] {
-  return PROMPT_LIBRARY.filter((p) => p.style === "pose");
+  return sortByImagesFirst(PROMPT_LIBRARY.filter((p) => p.style === "pose"));
 }
 
 export function getCategories(): string[] {
@@ -1167,6 +1205,8 @@ export function getRelevantPrompts(theme: string, type: "scene" | "pose", count 
         if (p.category.toLowerCase().includes(kw)) score += 1;
         if (p.subcategory.toLowerCase().includes(kw)) score += 1;
       }
+      // Bonus for having images
+      if (p.hasImages) score += 2;
       return { prompt: p, score };
     })
     .filter((s) => s.score > 0)

@@ -68,6 +68,7 @@ interface WorkflowState {
   toggleAllRows: (selected: boolean) => void;
   removeRowById: (id: string) => void;
   removeSelected: () => void;
+  addManualRow: () => void;
   setGenerating: (v: boolean) => void;
   setResult: (rowId: string, result: Partial<GenerationResult>) => void;
   clearResults: () => void;
@@ -174,6 +175,26 @@ export const useWorkflowStore = create<WorkflowState>()(
     set((s) => ({ rows: s.rows.filter((r) => r.id !== id) })),
   removeSelected: () =>
     set((s) => ({ rows: s.rows.filter((r) => !r.selected) })),
+  addManualRow: () => {
+    const { modelImages, productImages, rows } = get();
+    const defaultModel = modelImages[0];
+    const defaultProduct = productImages[0];
+    const newRow: GenerationRow = {
+      id: genId("row"),
+      scenePrompt: "",
+      sceneNegative: "",
+      scenePromptZh: "",
+      posePrompt: "",
+      poseNegative: "",
+      posePromptZh: "",
+      modelImageId: defaultModel?.id || "",
+      productImageId: defaultProduct?.id || "",
+      modelImageThumbnail: defaultModel?.thumbnail || "",
+      productImageThumbnail: defaultProduct?.thumbnail || "",
+      selected: true,
+    };
+    set({ rows: [...rows, newRow] });
+  },
 
   setGenerating: (v) => set({ generating: v }),
   setResult: (rowId, result) =>

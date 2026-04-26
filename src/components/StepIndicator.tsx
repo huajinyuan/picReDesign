@@ -19,10 +19,9 @@ export default function StepIndicator() {
       {STEPS.map((s, i) => (
         <div key={s.num} className="flex items-center">
           <button
-            onClick={() => s.num <= step && setStep(s.num)}
-            disabled={s.num > step}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors
-              ${s.num === step ? "bg-blue-600 text-white" : s.num < step ? "bg-blue-100 text-blue-700 cursor-pointer hover:bg-blue-200" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}
+            onClick={() => setStep(s.num)}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer
+              ${s.num === step ? "bg-blue-600 text-white" : s.num < step ? "bg-blue-100 text-blue-700 hover:bg-blue-200" : "bg-gray-100 text-gray-500 hover:bg-gray-200"}`}
           >
             <span
               className={`w-5 h-5 rounded-full flex items-center justify-center text-xs
